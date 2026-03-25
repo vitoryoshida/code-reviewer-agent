@@ -14,6 +14,8 @@ def run(pr_info: dict, changed_files: list[str], diff: str) -> dict:
         sha = commit["sha"]
         message = commit["message"]
         try:
+            if len(message.strip()) < 15:
+                continue  # too short to reliably detect language, treat as pass
             lang = detect(message)
             if lang != "en":
                 non_english.append(commit)

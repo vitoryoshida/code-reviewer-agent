@@ -62,16 +62,18 @@ def run(pr_info: dict, changed_files: list[str], diff: str) -> dict:
     )
     original_branch = branch_result.stdout.strip()
 
-    # Stash any working changes
-    stash_result = subprocess.run(
-        ["git", "stash"],
-        capture_output=True,
-        text=True,
-        cwd=repo_root,
-    )
-    stash_was_applied = "No local changes to save" not in stash_result.stdout
-
+    stash_applied = False
     try:
+        # Stash any working changes
+        stash_result = subprocess.run(
+            ["git", "stash"],
+            capture_output=True,
+            text=True,
+            cwd=repo_root,
+        )
+        if "No local changes" not in stash_result.stdout:
+            stash_applied = True
+
         # Checkout base branch
         checkout_result = subprocess.run(
             ["git", "checkout", pr_info["base_branch"]],
@@ -82,7 +84,7 @@ def run(pr_info: dict, changed_files: list[str], diff: str) -> dict:
         if checkout_result.returncode != 0:
             return {
                 "status": "warning",
-                "summary": f"Could not checkout branch: {pr_info['base_branch']}",
+                "summary": f"Could not checkout base branch '{pr_info['base_branch']}'",
                 "details": [checkout_result.stderr],
             }
 
@@ -100,44 +102,52 @@ def run(pr_info: dict, changed_files: list[str], diff: str) -> dict:
         if checkout_result.returncode != 0:
             return {
                 "status": "warning",
-                "summary": f"Could not checkout branch: {original_branch}",
+                "summary": f"Could not checkout back to '{original_branch}'",
                 "details": [checkout_result.stderr],
             }
 
         # Restore stashed changes if applicable (after returning to PR branch)
-        if stash_was_applied:
+        if stash_applied:
             subprocess.run(
                 ["git", "stash", "pop"],
                 capture_output=True,
                 text=True,
                 cwd=repo_root,
             )
-            stash_was_applied = False  # Mark as done
+            stash_applied = False
 
         # Run coverage on PR branch
         pr_output = _run_cmd(lang["coverage_cmd"], repo_root)
         pr_coverage = _parse_coverage(pr_output, lang["primary"])
 
-    except Exception:
-        # Ensure we always return to original branch on error
-        subprocess.run(
-            ["git", "checkout", original_branch],
+    except Exception as e:
+        return {
+            "status": "warning",
+            "summary": f"Coverage check failed: {e}",
+            "details": [],
+        }
+    finally:
+        # Always try to restore state
+        current = subprocess.run(
+            ["git", "rev-parse", "--abbrev-ref", "HEAD"],
             capture_output=True,
             text=True,
             cwd=repo_root,
-        )
-        if stash_was_applied:
+        ).stdout.strip()
+        if current != original_branch:
+            subprocess.run(
+                ["git", "checkout", original_branch],
+                capture_output=True,
+                text=True,
+                cwd=repo_root,
+            )
+        if stash_applied:
             subprocess.run(
                 ["git", "stash", "pop"],
                 capture_output=True,
                 text=True,
                 cwd=repo_root,
             )
-        return {
-            "status": "warning",
-            "summary": "Could not parse coverage output",
-            "details": [],
-        }
 
     if base_coverage is None or pr_coverage is None:
         return {

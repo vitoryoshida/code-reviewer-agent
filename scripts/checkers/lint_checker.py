@@ -26,7 +26,8 @@ def run(pr_info: dict, changed_files: list[str], diff: str) -> dict:
             "details": [],
         }
 
-    cmd = [lang["lint_tool"]] + [os.path.join(repo_root, f) for f in existing_files]
+    lint_tool_parts = lang["lint_tool"].split()
+    cmd = lint_tool_parts + [os.path.join(repo_root, f) for f in existing_files]
     result = subprocess.run(
         cmd,
         capture_output=True,

@@ -65,6 +65,8 @@ def detect_project_language(repo_root: str) -> dict:
             ".eslintrc.yaml",
             ".eslintrc.yml",
             ".eslintrc.json",
+            "eslint.config.js",
+            "eslint.config.mjs",
         ]
         if exists(*eslint_patterns):
             lint_tool = "eslint"
