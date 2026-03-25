@@ -3,14 +3,25 @@
 branch=$(git symbolic-ref --short HEAD 2>/dev/null)
 
 if [ "$branch" = "master" ]; then
-  echo "❌ Commits diretos na branch 'master' não são permitidos."
-  echo "   Crie uma feature branch: git checkout -b feature/nome-da-feature"
+  echo "❌ Direct pushes to 'master' are not allowed."
+  echo "   Create a feature branch: git checkout -b feature/your-feature-name"
   exit 1
 fi
 
 # Run PR review if an open PR exists for this branch
 if command -v python3 > /dev/null 2>&1 && command -v gh > /dev/null 2>&1; then
-  pr_number=$(gh pr view --json number --jq '.number' 2>/dev/null)
+  gh_output=$(gh pr view --json number --jq '.number' 2>&1)
+  gh_exit=$?
+  if [ $gh_exit -ne 0 ]; then
+    if echo "$gh_output" | grep -qi "no pull requests found\|could not resolve"; then
+      : # No open PR, skip silently
+    else
+      echo "⚠️  Could not check for open PR (gh error: $gh_output). Skipping PR review."
+    fi
+    pr_number=""
+  else
+    pr_number="$gh_output"
+  fi
   if [ -n "$pr_number" ]; then
     echo "🔍 Running PR review checks before push (PR #$pr_number)..."
     python3 -m scripts.orchestrator --pr "$pr_number"
