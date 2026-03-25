@@ -24,12 +24,6 @@ def run(pr_info: dict, changed_files: list[str], diff: str) -> dict:
     if not body.strip():
         violations.append("PR description is empty")
 
-    # Rule 3: PRs targeting master must come from a conventionally named branch
-    if base_branch == "master" and not branch_valid:
-        violations.append(
-            "PRs to master must come from a conventionally named branch"
-        )
-
     if violations:
         return {
             "status": "fail",

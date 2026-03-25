@@ -17,7 +17,7 @@ def run(pr_info: dict, changed_files: list[str], diff: str) -> dict:
             "details": [],
         }
 
-    existing_files = [f for f in changed_files if os.path.exists(f)]
+    existing_files = [f for f in changed_files if os.path.exists(os.path.join(repo_root, f))]
 
     if not existing_files:
         return {
@@ -26,7 +26,7 @@ def run(pr_info: dict, changed_files: list[str], diff: str) -> dict:
             "details": [],
         }
 
-    cmd = [lang["lint_tool"]] + existing_files
+    cmd = [lang["lint_tool"]] + [os.path.join(repo_root, f) for f in existing_files]
     result = subprocess.run(
         cmd,
         capture_output=True,

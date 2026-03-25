@@ -1,6 +1,8 @@
 """Commit checker: verifies all commit messages are written in English."""
 
-from langdetect import detect, LangDetectException
+from langdetect import detect, LangDetectException, DetectorFactory
+
+DetectorFactory.seed = 0
 
 
 def run(pr_info: dict, changed_files: list[str], diff: str) -> dict:

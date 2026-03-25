@@ -69,37 +69,50 @@ def run(pr_info: dict, changed_files: list[str], diff: str) -> dict:
         text=True,
         cwd=repo_root,
     )
-    stash_applied = "No local changes to save" not in stash_result.stdout
+    stash_was_applied = "No local changes to save" not in stash_result.stdout
 
     try:
         # Checkout base branch
-        subprocess.run(
+        checkout_result = subprocess.run(
             ["git", "checkout", pr_info["base_branch"]],
             capture_output=True,
             text=True,
             cwd=repo_root,
         )
+        if checkout_result.returncode != 0:
+            return {
+                "status": "warning",
+                "summary": f"Could not checkout branch: {pr_info['base_branch']}",
+                "details": [checkout_result.stderr],
+            }
 
         # Run coverage on base branch
         base_output = _run_cmd(lang["coverage_cmd"], repo_root)
         base_coverage = _parse_coverage(base_output, lang["primary"])
 
         # Checkout back to PR branch
-        subprocess.run(
+        checkout_result = subprocess.run(
             ["git", "checkout", original_branch],
             capture_output=True,
             text=True,
             cwd=repo_root,
         )
+        if checkout_result.returncode != 0:
+            return {
+                "status": "warning",
+                "summary": f"Could not checkout branch: {original_branch}",
+                "details": [checkout_result.stderr],
+            }
 
-        # Restore stashed changes if applicable
-        if stash_applied:
+        # Restore stashed changes if applicable (after returning to PR branch)
+        if stash_was_applied:
             subprocess.run(
                 ["git", "stash", "pop"],
                 capture_output=True,
                 text=True,
                 cwd=repo_root,
             )
+            stash_was_applied = False  # Mark as done
 
         # Run coverage on PR branch
         pr_output = _run_cmd(lang["coverage_cmd"], repo_root)
@@ -113,7 +126,7 @@ def run(pr_info: dict, changed_files: list[str], diff: str) -> dict:
             text=True,
             cwd=repo_root,
         )
-        if stash_applied:
+        if stash_was_applied:
             subprocess.run(
                 ["git", "stash", "pop"],
                 capture_output=True,
