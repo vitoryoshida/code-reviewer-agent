@@ -21,8 +21,6 @@ CHECKERS = {
     "coverage_checker": coverage_checker,
 }
 
-STATUS_ICONS = {"pass": "✅", "fail": "❌", "warning": "⚠️"}
-
 
 def run_checker(name, checker, pr_info, changed_files, diff):
     """Run a single checker, catching any exceptions and treating them as warnings."""
@@ -30,7 +28,7 @@ def run_checker(name, checker, pr_info, changed_files, diff):
         result = checker.run(pr_info, changed_files, diff)
     except Exception as e:
         result = {
-            "status": "warning",
+            "status": "fail",
             "summary": f"Checker raised exception: {e}",
             "details": [],
         }
@@ -84,7 +82,10 @@ def main():
             comment_body = result_formatter.format_github_comment(
                 name, result["status"], result["summary"], result.get("details", [])
             )
-            gh_client.post_pr_comment(pr_number, comment_body)
+            try:
+                gh_client.post_pr_comment(pr_number, comment_body)
+            except RuntimeError as e:
+                print(f"  ⚠️  Could not post comment: {e}", file=sys.stderr)
 
     # Track overall status
     has_failure = any(r["status"] == "fail" for r in results.values())
@@ -96,7 +97,7 @@ def main():
     for name in CHECKERS:
         if name in results:
             status = results[name]["status"]
-            icon = STATUS_ICONS.get(status, "")
+            icon = result_formatter.STATUS_ICONS.get(status, "❓")
             print(f"  [{name}] {icon} {status}")
     print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
     print("Note: 3 Claude sub-agents (test, architecture, complexity) are running via the skill")
