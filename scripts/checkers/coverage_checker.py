@@ -3,10 +3,11 @@
 import subprocess
 import os
 import re
+from typing import List, Optional
 from scripts.utils.language_detector import detect_project_language
 
 
-def _parse_coverage(output: str, language: str) -> float | None:
+def _parse_coverage(output: str, language: str) -> Optional[float]:
     """Extract coverage percentage from command output based on language."""
     if language == "python":
         # pytest --cov output: "TOTAL    ... 85%"
@@ -41,7 +42,7 @@ def _run_cmd(cmd: str, cwd: str) -> str:
     return result.stdout + result.stderr
 
 
-def run(pr_info: dict, changed_files: list[str], diff: str) -> dict:
+def run(pr_info: dict, changed_files: List[str], diff: str) -> dict:
     """Compare test coverage between base branch and PR branch."""
     repo_root = os.getcwd()
     lang = detect_project_language(repo_root)

@@ -1,9 +1,10 @@
 """GitHub Flow checker: validates branch naming and PR conventions."""
 
 import re
+from typing import List
 
 
-def run(pr_info: dict, changed_files: list[str], diff: str) -> dict:
+def run(pr_info: dict, changed_files: List[str], diff: str) -> dict:
     """Validate GitHub Flow conventions."""
     violations = []
 

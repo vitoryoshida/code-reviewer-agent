@@ -2,6 +2,7 @@
 
 import json
 import subprocess
+from typing import Optional
 
 
 def _run_gh(*args: str) -> str:
@@ -16,7 +17,7 @@ def _run_gh(*args: str) -> str:
     return result.stdout
 
 
-def detect_open_pr() -> int | None:
+def detect_open_pr() -> Optional[int]:
     """Run `gh pr view --json number` on current branch. Return PR number or None if no open PR."""
     try:
         output = _run_gh("pr", "view", "--json", "number")

@@ -1,11 +1,12 @@
 """Commit checker: verifies all commit messages are written in English."""
 
+from typing import List
 from langdetect import detect, LangDetectException, DetectorFactory
 
 DetectorFactory.seed = 0
 
 
-def run(pr_info: dict, changed_files: list[str], diff: str) -> dict:
+def run(pr_info: dict, changed_files: List[str], diff: str) -> dict:
     """Check all commit messages in pr_info["commits"] are in English."""
     commits = pr_info["commits"]  # list of {"sha": str, "message": str}
 

@@ -1,5 +1,7 @@
 """Result formatting utilities for terminal output and GitHub PR comments."""
 
+from typing import List
+
 STATUS_ICONS = {"pass": "✅", "fail": "❌", "warning": "⚠️"}
 
 
@@ -9,7 +11,7 @@ def format_terminal_line(agent_name: str, status: str, message: str) -> str:
     return f"[{agent_name.upper()}] {icon} {message}"
 
 
-def format_github_comment(agent_name: str, status: str, summary: str, details: list[str]) -> str:
+def format_github_comment(agent_name: str, status: str, summary: str, details: List[str]) -> str:
     """Return a markdown string for a GitHub PR comment.
 
     Format:

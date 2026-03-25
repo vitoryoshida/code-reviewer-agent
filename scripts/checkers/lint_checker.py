@@ -2,10 +2,11 @@
 
 import subprocess
 import os
+from typing import List
 from scripts.utils.language_detector import detect_project_language
 
 
-def run(pr_info: dict, changed_files: list[str], diff: str) -> dict:
+def run(pr_info: dict, changed_files: List[str], diff: str) -> dict:
     """Detect project language and run lint on changed_files only."""
     repo_root = os.getcwd()
     lang = detect_project_language(repo_root)
