@@ -20,7 +20,7 @@ gh pr view --json number,title,baseRefName,headRefName,body
 
 Run:
 ```
-python scripts/orchestrator.py --pr <N>
+python -m scripts.orchestrator --pr <N>
 ```
 
 - This runs build, lint, commit, github_flow, and coverage checks in parallel.
