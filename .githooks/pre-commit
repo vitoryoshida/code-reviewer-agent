@@ -1,0 +1,9 @@
+#!/bin/sh
+
+branch=$(git symbolic-ref --short HEAD 2>/dev/null)
+
+if [ "$branch" = "master" ]; then
+  echo "❌ Commits diretos na branch 'master' não são permitidos."
+  echo "   Crie uma feature branch: git checkout -b feature/nome-da-feature"
+  exit 1
+fi
