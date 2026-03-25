@@ -5,7 +5,7 @@ import os
 import shutil
 
 
-def detect_project_language(repo_root: str, changed_files: list[str]) -> dict:
+def detect_project_language(repo_root: str) -> dict:
     """Inspect repo_root for indicator files and return a dict with language metadata.
 
     Returns:
@@ -31,7 +31,12 @@ def detect_project_language(repo_root: str, changed_files: list[str]) -> dict:
 
     # --- Python ---
     if exists("pyproject.toml", "setup.py", "setup.cfg"):
-        lint_tool = "ruff" if shutil.which("ruff") else "flake8"
+        if shutil.which("ruff"):
+            lint_tool = "ruff"
+        elif shutil.which("flake8"):
+            lint_tool = "flake8"
+        else:
+            lint_tool = None
         return {
             "primary": "python",
             "build_cmd": None,
